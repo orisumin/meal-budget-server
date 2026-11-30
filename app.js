@@ -3,7 +3,11 @@ import { ObjectId } from 'mongodb';
 import { randomBytes, scrypt } from 'node:crypto';
 import { promisify } from 'node:util';
 import { HttpError, validate } from './validation.js';
+import { fileURLToPath } from "node:url";
 
+const publicPath = fileURLToPath(
+  new URL("./public/", import.meta.url)
+);
 const scryptAsync = promisify(scrypt);
 
 function parseId(value) {
@@ -161,7 +165,7 @@ export function createApp(db) {
       res.status(204).end();
     });
   }
-
+  app.use(express.static(publicPath));
   app.use((req, res) => res.status(404).json({ error: 'Route not found.' }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
